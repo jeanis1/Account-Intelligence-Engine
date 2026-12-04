@@ -52,3 +52,27 @@ def error_code_for(exc) -> str:
     if isinstance(exc, psycopg.Error):
         return "database_error"
     return "unexpected_error"
+
+
+def get_missing_icp_and_qualification(raw: list[dict], conn) -> list[dict]:
+    # 1 Get missing ICP scores
+    missing_icp = []
+    for row in raw:
+        if row["icp_score"] is None or row["icp_score"] == "":
+            missing_icp.append(row)
+    for row in missing_icp:
+        row["icp_score"] = repository.get_company_icp_score(
+            conn, normalize_domain(row["domain"])
+        )
+
+    # 2 Get missing qualification_results
+    missing_qualification = []
+    for row in raw:
+        if row["is_qualified"] is None or row["is_qualified"] == "":
+            missing_qualification.append(row)
+    for row in missing_qualification:
+        row["is_qualified"] = repository.get_company_qualification_result(
+            conn, normalize_domain(row["domain"])
+        )
+
+    return raw

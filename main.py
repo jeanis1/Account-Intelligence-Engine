@@ -7,7 +7,6 @@ import psycopg
 from clients.apollo_api import ApolloAPIError, request_company_by_domain_apollo
 from config import Settings
 from database import repository
-from fastapi import Depends
 from database.database import get_connection
 from services.batch_processing import (
     BatchProcessingError,
@@ -231,3 +230,4 @@ def main() -> int:
 # Entry-point validation
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -178,3 +178,4 @@ def get_company_icp_score(conn, domain: str) -> int | None:
 def get_company_qualification_result(conn, domain: str) -> bool | None:
     row = conn.execute(queries.GET_COMPANY_QUALIFICATION_RESULT, (domain,)).fetchone()
     return row[0] if row else None
+

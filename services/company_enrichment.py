@@ -1,5 +1,7 @@
 from collections.abc import Callable
 from models.company import Company, CompanyLocation
+from utils.values import empty
+from clients.apollo_api import request_company_by_domain_apollo
 
 class CompanyEnrichmentError(Exception): 
     pass
@@ -78,6 +80,34 @@ def normalize_apollo_api(
     enrichment_source="apollo",
     )
     
+    
+POSTED_TO_APOLLO = {
+    "name": "name",
+    "industry": "industry",
+    "employee_count": "estimated_num_employees",
+    "annual_revenue": "annual_revenue",
+    "year_founded": "year_founded",
+    "company_type": "type",
+    "description": "description",
+    "linkedin_url": "linkedin_url",
+    "city": "city",
+    "state": "state",
+    "country": "country",
+}
+
+
+def merge_posted_into_raw(raw: dict, posted: dict) -> dict:
+    merged = dict(raw.get("organization"))
+    for field, key in POSTED_TO_APOLLO.items():
+        if empty(merged.get(key)) and not empty(posted.get(field)):
+            merged[key] = posted[field]
+    return {**raw, "organization": merged}
+
+
+def fetch_with_posted(domain: str, *, posted_by_domain: dict, api_key: str) -> dict:
+    raw = request_company_by_domain_apollo(domain, api_key=api_key)
+    return merge_posted_into_raw(raw, posted_by_domain.get(domain, {}))
+
 
         
     

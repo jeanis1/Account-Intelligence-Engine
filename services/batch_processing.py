@@ -8,6 +8,11 @@ from database import repository
 from clients.apollo_api import ApolloAPIError
 from services.company_processing import enrich_score_qualify
 from services.persistence import save_output_files
+from functools import partial
+from config import Settings
+from services.company_enrichment import fetch_with_posted
+from services.company_processing import get_missing_icp_and_qualification
+from utils.values import filled
 
 # Provider errors that suggest apollo is strugging (not this one domain)
 TRANSIENT_PROVIDER_CODES = {"rate_limited", "server_error", "timeout", "connection"}
@@ -208,3 +213,42 @@ def enrich_batch(conn, batch, fetch_company, output_dir, max_calls) -> list[dict
             entry.update(status="SKIPPED", error_type=stop_reason)
 
     return batch
+
+
+def rows_to_batch(rows: list[dict]) -> list[dict]:
+    batch = []
+
+    for row in rows:
+        entry = {
+            "row_number": row.row_number,
+            "domain": row.domain,
+            "source": row.enrichment_source,
+            "status": None,
+            "icp_score": None,
+            "is_qualified": None,
+            "error_type": None,
+            "error_message": None,
+        }
+
+        entry.update(filled(row.model_dump()))
+        batch.append(entry)
+    return batch
+
+
+def process_api_batch(batch: list[dict], conn, settings) -> list[dict]:
+    batch = rows_to_batch(batch)
+    batch = validate_input(batch)
+    batch = remove_input_duplication(batch)
+    batch = skip_recently_enriched(conn, batch)
+
+    posted_by_domain = {r["domain"]: r for r in batch}
+    fetch_company = partial(
+        fetch_with_posted,
+        posted_by_domain=posted_by_domain,
+        api_key=settings.apollo_api_key,
+        conn=conn,
+    )
+    batch = enrich_batch(
+        conn, batch, fetch_company, settings.output_dir, DEFAULT_MAX_CALLS
+    )
+    return get_missing_icp_and_qualification(batch, conn)
