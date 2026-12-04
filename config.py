@@ -15,7 +15,7 @@ class Settings:
     db_user:str
     db_password:str
     database_url:str
-
+    api_key: str | None = None  # reserved for inbound API auth; not enforced yet
 
     output_dir: Path = Path("data/output")
 
@@ -46,7 +46,7 @@ class Settings:
             db_user=os.getenv("DB_USER"),
             db_password=os.getenv("DB_PASSWORD"),
             database_url=os.getenv("DATABASE_URL"),
-            API_KEY = os.getenv("API_KEY"),
+            api_key=os.getenv("API_KEY"),
         )
 
         
