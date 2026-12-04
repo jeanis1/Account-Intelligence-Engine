@@ -12,13 +12,6 @@ This system answers three questions for each account:
 2. Do we already know it? Domains enriched successfully in the last 30 days are skipped, which saves provider credits.
 3. Is it worth a rep's time? Apollo firmographics are scored against a deterministic ICP and the account is marked qualified or not.
 
-## Who it serves
-
-| User | What they get |
-|---|---|
-| GTM / RevOps engineer | A repeatable, auditable enrichment pipeline with a cost cap (`--max-calls`) and per-account failure isolation. |
-| SDR / AE | A ranked list of qualified accounts with the score breakdown. |
-| Sales leadership | SQL-queryable history: qualification rate, failures by reason, weekly throughput. |
 
 ## Workflow
 
@@ -264,7 +257,7 @@ This endpoint does not start yet. See [Limitations](#limitations). [api/client.p
 ## Work In progress
 
 
-- **The FastAPI endpoint does not run.** `api/app.py` fails on import (`from api.schemas import CompanyIn`; `api/schemas/` has no `__init__.py` export). Past that, it calls `process_api_batch(conn, rows, settings)` but the function is defined as `(batch, conn, settings)`. It also passes a `conn` keyword that `fetch_with_posted` doesn't accept. `api/client.py` also expects a dict response, but the endpoint returns a list.
-- **`tests/test_batch_loop.py` is stale.** It patches `main.process_company`, which no longer exists, so 6 tests fail. The other 30 pass with `TEST_DATABASE_URL` set.
-- **Need to add waterfall to API enrichment ordered on cost effectiveness.** `clients/abstract_api.py` remains, but nothing calls it, and `ABSTRACT_API_KEY` is still required at startup.
-- **`API_KEY` is not enforced yet.** The endpoint has no authentication.
+- The FastAPI endpoint does not run.
+- `tests/test_batch_loop.py` is stale.
+- Need to add waterfall to API enrichment ordered on cost effectiveness.
+- `API_KEY` is not enforced yet.
